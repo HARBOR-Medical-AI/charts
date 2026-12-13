@@ -47,6 +47,32 @@ jobs:
           --set pfcon.enabled=$pfconEnabled
     - name: Wait for server pod to be ready
       run: kubectl wait --for=condition=ready pod -n ghactions -l app.kubernetes.io/name=chris-server --timeout=300s
+    - name: Diagnostics
+      if: failure()
+      run: |
+        set +e
+        echo '::group::pods'
+        kubectl get pods -A -o wide
+        echo '::endgroup::'
+        echo '::group::describe server'
+        kubectl describe pod -n ghactions -l app.kubernetes.io/name=chris-server
+        echo '::endgroup::'
+        echo '::group::describe non-ready pods'
+        for p in $(kubectl get pods -n ghactions -o jsonpath='{range .items[?(@.status.phase!="Succeeded")]}{.metadata.name}{"\n"}{end}'); do
+          kubectl describe pod -n ghactions "$p" | sed -n '/^Init Containers:/,/^Volumes:/p;/^Events:/,$p'
+        done
+        echo '::endgroup::'
+        echo '::group::server logs'
+        kubectl logs -n ghactions -l app.kubernetes.io/name=chris-server --all-containers --prefix --tail=200
+        kubectl logs -n ghactions -l app.kubernetes.io/name=chris-server --all-containers --prefix --tail=200 --previous
+        echo '::endgroup::'
+        echo '::group::heart logs'
+        kubectl logs -n ghactions -l app.kubernetes.io/name=chris-heart --all-containers --prefix --tail=200
+        kubectl logs -n ghactions -l app.kubernetes.io/name=chris-heart --all-containers --prefix --tail=200 --previous
+        echo '::endgroup::'
+        echo '::group::events'
+        kubectl get events -n ghactions --sort-by=.lastTimestamp
+        echo '::endgroup::'
     - name: Run helm test
       if: false  # FIXME skip broken test
       run: |
