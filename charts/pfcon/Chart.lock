@@ -1,6 +1,6 @@
 dependencies:
 - name: util
-  repository: https://fnndsc.github.io/charts
+  repository: https://harbor-medical-ai.github.io/charts
   version: 0.1.0
-digest: sha256:ceee9595de62e5f7c0cbc7df9f7ac03a33b4dd91964c7321b9e849e0f90453f9
-generated: "2024-11-25T09:45:17.544210765-05:00"
+digest: sha256:077caac1223993bac9a34aa424cae0b1c75d1e7754e958005f79aeced733c5ae
+generated: "2026-12-13T16:49:37.900863022-05:00"

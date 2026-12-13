@@ -1,3 +1,18 @@
+{{- if hasKey .Values "pman" }}
+{{- fail "pfcon chart 2.x has no pman: pfcon runs plugin Jobs itself. Move pman.extraEnv.NODE_SELECTOR to jobs.nodeSelector, pman.setSecurityContext to jobs.setSecurityContext, pman.extraEnv.CONTAINER_USER to jobs.containerUser, other pman.extraEnv to jobs.* or pfcon.extraEnv, and drop the rest of pman.*." }}
+{{- end }}
+{{- $reserved := list "SECRET_KEY" "PFCON_INNETWORK" "STORAGE_ENV" "STOREBASE_MOUNT" "CONTAINER_ENV" "COMPUTE_VOLUME_TYPE" "VOLUME_NAME" "JOB_NAMESPACE" "NODE_SELECTOR" "JOB_LABELS" "IMAGE_PULL_SECRETS" "REMOVE_JOBS" "ENABLE_HOME_WORKAROUND" "SHM_SIZE" "CONTAINER_USER" }}
+{{- range $reserved }}
+{{- if (hasKey $.Values.pfcon.extraEnv .) }}
+{{- fail (printf "Do not set pfcon.extraEnv.%s: the chart sets it from values (see values.yaml)." .) }}
+{{- end }}
+{{- end }}
+{{- $setSecurityContextIsSome := kindIs "bool" .Values.jobs.setSecurityContext }}
+{{- if (and .Values.jobs.containerUser $setSecurityContextIsSome (not .Values.jobs.setSecurityContext)) }}
+{{- fail "Cannot set jobs.containerUser because jobs.setSecurityContext=false." }}
+{{- end }}
+{{- $isOpenShift := .Capabilities.APIVersions.Has "security.openshift.io/v1/SecurityContextConstraints" }}
+{{- $setSecurityContext := ternary .Values.jobs.setSecurityContext (not $isOpenShift) $setSecurityContextIsSome }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -6,14 +21,39 @@ metadata:
   labels:
     {{- include "pfcon.labels" . | nindent 4 }}
 data:
-  {{- if (hasKey .Values.pfcon.extraEnv "PFCON_INNETWORK") }}
-  {{- fail "Do not set pfcon.extraEnv.PFCON_INNETWORK. Use pfcon.config.innetwork instead." }}
-  {{- else if (hasKey .Values.pfcon.extraEnv "STORAGE_ENV") }}
-  {{- fail "Do not set pfcon.extraEnv.STORAGE_ENV. Use pfcon.config.storageEnv instead." }}
-  {{- end }}
   PFCON_INNETWORK: {{ .Values.pfcon.config.innetwork | quote }}
-  STORAGE_ENV: {{ .Values.pfcon.config.storageEnv }}
-  {{- if (hasKey .Values.pfcon.extraEnv "SECRET_KEY") }}
-  {{- fail "Do not set pfcon.extraEnv.SECRET_KEY. Use pfcon.secretKey instead." }}
+  STORAGE_ENV: {{ .Values.pfcon.config.storageEnv | quote }}
+  STOREBASE_MOUNT: {{ include "pfcon.storebaseMount" . | quote }}
+  {{- /* pfcon reads JOB_NAMESPACE, NODE_SELECTOR and IMAGE_PULL_SECRETS only when CONTAINER_ENV is "kubernetes", on OpenShift too. */}}
+  CONTAINER_ENV: "kubernetes"
+  COMPUTE_VOLUME_TYPE: "kubernetes_pvc"
+  VOLUME_NAME: {{ include "pfcon.storebase" . | quote }}
+  {{- /* The storebase claim is in this namespace, so the Jobs that mount it must be too. */}}
+  JOB_NAMESPACE: {{ .Release.Namespace | quote }}
+  {{- with .Values.jobs.nodeSelector }}
+  NODE_SELECTOR: {{ include "pfcon.csvDict" . | quote }}
   {{- end }}
-  {{- toYaml .Values.pfcon.extraEnv | nindent 2 }}
+  {{- with .Values.jobs.labels }}
+  JOB_LABELS: {{ include "pfcon.csvDict" . | quote }}
+  {{- end }}
+  {{- with .Values.jobs.imagePullSecrets }}
+  IMAGE_PULL_SECRETS: {{ join "," . | quote }}
+  {{- end }}
+  REMOVE_JOBS: {{ ternary "yes" "no" .Values.jobs.removeJobs | quote }}
+  ENABLE_HOME_WORKAROUND: {{ ternary "yes" "no" .Values.jobs.enableHomeWorkaround | quote }}
+  {{- with .Values.jobs.shmSize }}
+  SHM_SIZE: {{ int64 . | quote }}
+  {{- end }}
+  {{- if .Values.jobs.containerUser }}
+  CONTAINER_USER: {{ .Values.jobs.containerUser | quote }}
+  {{- else if $setSecurityContext }}
+  {{- if .Values.global.podSecurityContext }}
+  CONTAINER_USER: {{ printf "%d:%d" (int64 (.Values.global.podSecurityContext.runAsUser | default "1001"))
+                                    (int64 (.Values.global.podSecurityContext.runAsGroup | default "0")) | quote }}
+  {{- else }}
+  CONTAINER_USER: "1001:0"  # default user of fnndsc/cube's base image
+  {{- end }}
+  {{- end }}
+  {{- with .Values.pfcon.extraEnv }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}

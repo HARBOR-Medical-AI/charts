@@ -62,3 +62,21 @@ Create the name of the service account to use
 {{ .Values.storage.existingClaim | default (printf "%s-storebase" .Release.Name) }}
 {{- end }}
 
+{{/*
+Where pfcon mounts the storebase claim (STOREBASE_MOUNT).
+*/}}
+{{- define "pfcon.storebaseMount" -}}
+/var/local/storeBase
+{{- end }}
+
+{{/*
+A map as the "key=value,key=value" string pfcon parses with environs' env.dict
+(NODE_SELECTOR, JOB_LABELS).
+*/}}
+{{- define "pfcon.csvDict" -}}
+{{- $pairs := list }}
+{{- range $k, $v := . }}
+{{- $pairs = append $pairs (printf "%s=%v" $k $v) }}
+{{- end }}
+{{- join "," $pairs }}
+{{- end }}

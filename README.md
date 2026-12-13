@@ -1,20 +1,25 @@
-# ![logo](./charts/chris/logo_chris.png) FNNDSC Helm Charts
+# ![logo](./charts/chris/logo_chris.png) ChRIS Helm Charts
 
-[![Release](https://github.com/FNNDSC/charts/actions/workflows/release.yml/badge.svg)](https://github.com/FNNDSC/charts/actions/workflows/release.yml)
-[![Test ChRIS and pfcon](https://github.com/FNNDSC/charts/actions/workflows/test-chris.yml/badge.svg)](https://github.com/FNNDSC/charts/actions/workflows/test-chris.yml)
-[![Unit Tests](https://github.com/FNNDSC/charts/actions/workflows/test-unit.yml/badge.svg)](https://github.com/FNNDSC/charts/actions/workflows/test-unit.yml)
+[![Release](https://github.com/HARBOR-Medical-AI/charts/actions/workflows/release.yml/badge.svg)](https://github.com/HARBOR-Medical-AI/charts/actions/workflows/release.yml)
+[![Test ChRIS and pfcon](https://github.com/HARBOR-Medical-AI/charts/actions/workflows/test-chris.yml/badge.svg)](https://github.com/HARBOR-Medical-AI/charts/actions/workflows/test-chris.yml)
+[![Unit Tests](https://github.com/HARBOR-Medical-AI/charts/actions/workflows/test-unit.yml/badge.svg)](https://github.com/HARBOR-Medical-AI/charts/actions/workflows/test-unit.yml)
 
-Helm charts for the [FNNDSC](https://fnndsc.org) and the [_ChRIS_ Project](https://chrisproject.org).
+Helm charts for the [_ChRIS_ Project](https://chrisproject.org), first written at the [FNNDSC](https://fnndsc.org).
+Published at https://harbor-medical-ai.github.io/charts:
+
+```shell
+helm repo add fnndsc https://harbor-medical-ai.github.io/charts
+```
 
 ## List of Charts
 
 | Chart Name     | License | Chart Version | App Version | Description |
 |----------------|---------|---------------|-------------|-------------|
-| `fnndsc/chris` | MIT |![Chart Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FFNNDSC%2Fcharts%2Fmaster%2Fcharts%2Fchris%2FChart.yaml&query=%24.version&label=version) | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FFNNDSC%2Fcharts%2Fmaster%2Fcharts%2Fchris%2FChart.yaml&query=%24.appVersion&label=appVersion) | Open-source platform for medical compute. |
-| `fnndsc/pfcon` | MIT | ![Chart Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FFNNDSC%2Fcharts%2Fmaster%2Fcharts%2Fpfcon%2FChart.yaml&query=%24.version&label=version) | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FFNNDSC%2Fcharts%2Fmaster%2Fcharts%2Fpfcon%2FChart.yaml&query=%24.appVersion&label=appVersion) | Standalone remote compute resource service for _ChRIS_ backend. |
-| `fnndsc/orthanc` | GPLv3+ | ![Chart Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FFNNDSC%2Fcharts%2Fmaster%2Fcharts%2Forthanc%2FChart.yaml&query=%24.version&label=version) | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FFNNDSC%2Fcharts%2Fmaster%2Fcharts%2Forthanc%2FChart.yaml&query=%24.appVersion&label=appVersion) | Open-source PACS server. https://www.orthanc-server.com/ |
-| `fnndsc/ohif` | MIT | ![Chart Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FFNNDSC%2Fcharts%2Fmaster%2Fcharts%2Fohif%2FChart.yaml&query=%24.version&label=version) | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FFNNDSC%2Fcharts%2Fmaster%2Fcharts%2Fohif%2FChart.yaml&query=%24.appVersion&label=appVersion) | Web DICOM viewer. https://ohif.org/ |
-| `fnndsc/linkerd-nodeport-workaround` | MIT | ![Chart Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FFNNDSC%2Fcharts%2Fmaster%2Fcharts%2Flinkerd-nodeport-workaround%2FChart.yaml&query=%24.version&label=version) | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FFNNDSC%2Fcharts%2Fmaster%2Fcharts%2Flinkerd-nodeport-workaround%2FChart.yaml&query=%24.appVersion&label=appVersion) | Workaround for using [Linkerd](https://linkerd.io) with NodePort services. |
+| `fnndsc/chris` | MIT |![Chart Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FHARBOR-Medical-AI%2Fcharts%2Fmaster%2Fcharts%2Fchris%2FChart.yaml&query=%24.version&label=version) | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FHARBOR-Medical-AI%2Fcharts%2Fmaster%2Fcharts%2Fchris%2FChart.yaml&query=%24.appVersion&label=appVersion) | Open-source platform for medical compute. |
+| `fnndsc/pfcon` | MIT | ![Chart Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FHARBOR-Medical-AI%2Fcharts%2Fmaster%2Fcharts%2Fpfcon%2FChart.yaml&query=%24.version&label=version) | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FHARBOR-Medical-AI%2Fcharts%2Fmaster%2Fcharts%2Fpfcon%2FChart.yaml&query=%24.appVersion&label=appVersion) | Standalone remote compute resource service for _ChRIS_ backend. |
+| `fnndsc/orthanc` | GPLv3+ | ![Chart Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FHARBOR-Medical-AI%2Fcharts%2Fmaster%2Fcharts%2Forthanc%2FChart.yaml&query=%24.version&label=version) | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FHARBOR-Medical-AI%2Fcharts%2Fmaster%2Fcharts%2Forthanc%2FChart.yaml&query=%24.appVersion&label=appVersion) | Open-source PACS server. https://www.orthanc-server.com/ |
+| `fnndsc/ohif` | MIT | ![Chart Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FHARBOR-Medical-AI%2Fcharts%2Fmaster%2Fcharts%2Fohif%2FChart.yaml&query=%24.version&label=version) | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FHARBOR-Medical-AI%2Fcharts%2Fmaster%2Fcharts%2Fohif%2FChart.yaml&query=%24.appVersion&label=appVersion) | Web DICOM viewer. https://ohif.org/ |
+| `fnndsc/linkerd-nodeport-workaround` | MIT | ![Chart Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FHARBOR-Medical-AI%2Fcharts%2Fmaster%2Fcharts%2Flinkerd-nodeport-workaround%2FChart.yaml&query=%24.version&label=version) | ![Version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FHARBOR-Medical-AI%2Fcharts%2Fmaster%2Fcharts%2Flinkerd-nodeport-workaround%2FChart.yaml&query=%24.appVersion&label=appVersion) | Workaround for using [Linkerd](https://linkerd.io) with NodePort services. |
 
 ## Development
 
@@ -53,26 +58,19 @@ just unkind
 
 ### Making Modifications
 
-Editing _pfcon_'s templates can be tricky because it's a dependency from the same repo as _chris_.
-Here's a workaround:
+_chris_ depends on _pfcon_ from this repository by path (`repository: file://../pfcon`), so
+`helm dependency update ./charts/chris` packages the working copy of `charts/pfcon`.
+When _pfcon_ changes, increase `version` in `charts/pfcon/Chart.yaml`, the _pfcon_ dependency
+version and `version` in `charts/chris/Chart.yaml`, then run `helm dependency update ./charts/chris`
+to refresh `charts/chris/Chart.lock`.
 
-```shell
-cd charts/chris/charts
-rm ./pfcon-*.tgz
-ln -sv ../../pfcon
-```
+### Releasing
 
-To publish your changes, increase `version` in `charts/pfcon/Chart.yaml` then merge the `dev`
-branch into `master`. Once the release is created by GitHub Actions, increase the `version` and
-_pfcon_ dependency version in `charts/chris/Chart.yaml` then update `charts/chris/Chart.lock` by running
-
-```shell
-cd charts/chris
-rm charts/pfcon
-helm dependency update .
-```
-
-Finally, push to master once more.
+Merging to `master` runs `.github/workflows/release.yml`
+([chart-releaser](https://github.com/helm/chart-releaser-action)): every chart under `charts/`
+changed since the latest tag is packaged, a GitHub release and tag `<chart>-<version>` are made
+for it, and the `gh-pages` index (https://harbor-medical-ai.github.io/charts) gains the new version.
+A changed chart needs a new `version`.
 
 ### Observability
 

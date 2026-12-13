@@ -1,0 +1,26 @@
+suite: pfcon deployment is one container
+templates:
+  - deployment.yml
+  - pfcon-config.yml
+release:
+  name: deptest
+tests:
+  - it: should run one container, pfcon 5.3.1, with gunicorn and no pman
+    template: deployment.yml
+    asserts:
+      - lengthEqual: { path: spec.template.spec.containers, count: 1 }
+      - equal: { path: "spec.template.spec.containers[0].name", value: pfcon }
+      - equal: { path: "spec.template.spec.containers[0].image", value: "ghcr.io/fnndsc/pfcon:5.3.1" }
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [ gunicorn, -b, "0.0.0.0:5005", "pfcon.wsgi:application" ]
+      - equal: { path: spec.template.spec.serviceAccountName, value: deptest-pfcon }
+      - equal: { path: "spec.template.spec.volumes[0].persistentVolumeClaim.claimName", value: deptest-storebase }
+      - equal: { path: "spec.template.spec.containers[0].volumeMounts[0].mountPath", value: /var/local/storeBase }
+  - it: should put pfcon on the node selected
+    set:
+      nodeSelector:
+        kubernetes.io/hostname: node-a
+    template: deployment.yml
+    asserts:
+      - equal: { path: spec.template.spec.nodeSelector, value: { kubernetes.io/hostname: node-a } }
