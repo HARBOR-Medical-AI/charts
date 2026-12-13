@@ -11,6 +11,10 @@ jobs:
   # https://helm.sh/docs/howto/chart_releaser_action/
   release:
     runs-on: ubuntu-24.04
+    # chart-releaser creates GitHub releases and pushes index.yaml to gh-pages; the
+    # repository's default workflow token is read-only, so the job asks for write.
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
