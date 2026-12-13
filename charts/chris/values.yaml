@@ -9,6 +9,11 @@ global:
   # -- Global default StorageClass for Persistent Volume(s)
   defaultStorageClass: ""
 
+  security:
+    # -- Bitnami removed its versioned images from docker.io/bitnami; the subcharts below pull the
+    # -- same tags from docker.io/bitnamilegacy, which the Bitnami charts accept only with this set.
+    allowInsecureImages: true
+
   # -- Optional security context to apply to all pods
   # podSecurityContext:
   #   runAsUser: 123456
@@ -245,6 +250,10 @@ postgresql:
   # -- one of: [standalone, replication]
   architecture: standalone
 
+  # -- The subchart's tag, from docker.io/bitnamilegacy (docker.io/bitnami no longer has it).
+  image:
+    repository: bitnamilegacy/postgresql
+
   primary:
     # -- Set container resources according to one common preset (allowed values:
     # -- none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored
@@ -276,6 +285,10 @@ postgresql:
 # -- [SUBCHART] RabbitMQ packaged by Bitnami
 # -- https://github.com/bitnami/charts/tree/main/bitnami/rabbitmq#parameters
 rabbitmq:
+  # -- The subchart's tag, from docker.io/bitnamilegacy (docker.io/bitnami no longer has it).
+  image:
+    repository: bitnamilegacy/rabbitmq
+
   persistence:
     # -- Enable RabbitMQ data persistence using PVC
     enabled: true
@@ -305,6 +318,9 @@ rabbitmq:
 # -- progress messages sent from oxidicom to CUBE.
 # -- Documentation: https://github.com/bitnami/charts/tree/nats/8.4.3/bitnami/nats
 nats:
+  # -- The subchart's tag, from docker.io/bitnamilegacy (docker.io/bitnami no longer has it).
+  image:
+    repository: bitnamilegacy/nats
   # -- Set container resources according to one common preset (allowed values: none,
   # -- nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if
   # -- resources is set (resources is recommended for production).
