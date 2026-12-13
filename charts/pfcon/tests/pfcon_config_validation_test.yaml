@@ -7,16 +7,28 @@ tests:
       pfcon.extraEnv.SECRET_KEY: abc123
     asserts:
       - failedTemplate:
-          errorMessage: Do not set pfcon.extraEnv.SECRET_KEY. Use pfcon.secretKey instead.
+          errorMessage: "Do not set pfcon.extraEnv.SECRET_KEY: the chart sets it from values (see values.yaml)."
   - it: should not allow pfcon.extraEnv.PFCON_INNETWORK to be set
     set:
       pfcon.extraEnv.PFCON_INNETWORK: true
     asserts:
       - failedTemplate:
-          errorMessage: Do not set pfcon.extraEnv.PFCON_INNETWORK. Use pfcon.config.innetwork instead.
+          errorMessage: "Do not set pfcon.extraEnv.PFCON_INNETWORK: the chart sets it from values (see values.yaml)."
   - it: should not allow pfcon.extraEnv.STORAGE_ENV to be set
     set:
       pfcon.extraEnv.STORAGE_ENV: "filesystem"
     asserts:
       - failedTemplate:
-          errorMessage: Do not set pfcon.extraEnv.STORAGE_ENV. Use pfcon.config.storageEnv instead.
+          errorMessage: "Do not set pfcon.extraEnv.STORAGE_ENV: the chart sets it from values (see values.yaml)."
+  - it: should not allow pfcon.extraEnv.NODE_SELECTOR to be set
+    set:
+      pfcon.extraEnv.NODE_SELECTOR: "kubernetes.io/hostname=n1"
+    asserts:
+      - failedTemplate:
+          errorMessage: "Do not set pfcon.extraEnv.NODE_SELECTOR: the chart sets it from values (see values.yaml)."
+  - it: should refuse pman values, which pfcon chart 2.x no longer reads
+    set:
+      pman.extraEnv.NODE_SELECTOR: "kubernetes.io/hostname=n1"
+    asserts:
+      - failedTemplate:
+          errorMessage: "pfcon chart 2.x has no pman: pfcon runs plugin Jobs itself. Move pman.extraEnv.NODE_SELECTOR to jobs.nodeSelector, pman.setSecurityContext to jobs.setSecurityContext, pman.extraEnv.CONTAINER_USER to jobs.containerUser, other pman.extraEnv to jobs.* or pfcon.extraEnv, and drop the rest of pman.*."

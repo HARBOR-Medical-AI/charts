@@ -1,0 +1,42 @@
+suite: pfcon-config.yml environment for Kubernetes Jobs
+templates:
+  - pfcon-config.yml
+release:
+  name: envtest
+  namespace: envns
+tests:
+  - it: should configure pfcon to run plugins as Kubernetes Jobs on the storebase claim
+    asserts:
+      - equal: { path: data.CONTAINER_ENV, value: kubernetes }
+      - equal: { path: data.COMPUTE_VOLUME_TYPE, value: kubernetes_pvc }
+      - equal: { path: data.VOLUME_NAME, value: envtest-storebase }
+      - equal: { path: data.JOB_NAMESPACE, value: envns }
+      - equal: { path: data.STOREBASE_MOUNT, value: /var/local/storeBase }
+      - equal: { path: data.PFCON_INNETWORK, value: "true" }
+      - equal: { path: data.STORAGE_ENV, value: fslink }
+      - equal: { path: data.JOB_LABELS, value: chrisproject.org/job=plugininstance }
+      - equal: { path: data.REMOVE_JOBS, value: "yes" }
+      - equal: { path: data.ENABLE_HOME_WORKAROUND, value: "yes" }
+      - notExists: { path: data.NODE_SELECTOR }
+      - notExists: { path: data.IMAGE_PULL_SECRETS }
+      - notExists: { path: data.SHM_SIZE }
+  - it: should use an existing claim as VOLUME_NAME
+    set:
+      storage.existingClaim: shared-files
+    asserts:
+      - equal: { path: data.VOLUME_NAME, value: shared-files }
+  - it: should map jobs values to pfcon's variables
+    set:
+      jobs.nodeSelector:
+        kubernetes.io/hostname: node-a
+        disk: fast
+      jobs.imagePullSecrets: [ one, two ]
+      jobs.removeJobs: false
+      jobs.enableHomeWorkaround: false
+      jobs.shmSize: 1024
+    asserts:
+      - equal: { path: data.NODE_SELECTOR, value: "disk=fast,kubernetes.io/hostname=node-a" }
+      - equal: { path: data.IMAGE_PULL_SECRETS, value: "one,two" }
+      - equal: { path: data.REMOVE_JOBS, value: "no" }
+      - equal: { path: data.ENABLE_HOME_WORKAROUND, value: "no" }
+      - equal: { path: data.SHM_SIZE, value: "1024" }

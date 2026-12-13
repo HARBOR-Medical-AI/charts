@@ -49,11 +49,3 @@ pfcon:
       requests:
         cpu: 100m
         memory: 384Mi
-
-  pman:
-    workers: 2
-    workerTimeout: 60
-    resources:
-      requests:
-        cpu: 100m
-        memory: 384Mi

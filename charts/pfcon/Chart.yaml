@@ -2,20 +2,19 @@ apiVersion: v2
 name: pfcon
 description: API for a ChRIS remote compute resource
 
+home: https://chrisproject.org
 sources:
-- https://github.com/FNNDSC/charts
+- https://github.com/HARBOR-Medical-AI/charts
 - https://github.com/FNNDSC/pfcon
 
 type: application
-version: "1.0.0"
-appVersion: "5.2.3"
+version: "2.0.0"
+appVersion: "5.3.1"
 
 maintainers:
-- name: The FNNDSC Dev Team
-  email: dev@babyMRI.org
-  url: https://fnndsc.org
+- name: Rudolph Pienaar
 
 dependencies:
 - name: util
   version: "~0.1.0"
-  repository: "https://fnndsc.github.io/charts"
+  repository: "https://harbor-medical-ai.github.io/charts"

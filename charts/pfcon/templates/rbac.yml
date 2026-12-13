@@ -12,6 +12,13 @@ metadata:
 
 ---
 
+{{- /*
+What pfcon's KubernetesManager (pfcon/compute/kubernetesmgr.py, 5.3.1) calls, in JOB_NAMESPACE:
+  jobs      create (create_namespaced_job), get (read_namespaced_job), delete (delete_namespaced_job)
+  pods      list (list_namespaced_pod, by job-name label)
+  pods/log  get (read_namespaced_pod_log)
+A Job's pods are created and deleted by the Job controller, not by pfcon.
+*/}}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -22,13 +29,13 @@ metadata:
 rules:
 - apiGroups: ["batch"]
   resources: ["jobs"]
-  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  verbs: ["get", "create", "delete"]
 - apiGroups: [""]
   resources: ["pods"]
-  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  verbs: ["list"]
 - apiGroups: [""]
   resources: ["pods/log"]
-  verbs: ["get", "list", "watch"]
+  verbs: ["get"]
 
 ---
 
