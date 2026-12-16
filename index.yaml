@@ -2,6 +2,51 @@ apiVersion: v1
 entries:
   chris:
   - apiVersion: v2
+    appVersion: 6.12.0
+    created: "2026-12-16T17:54:42.720239031Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 16.7.13
+    - name: rabbitmq
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 16.0.9
+    - name: nats
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 9.0.20
+    - condition: pfcon.enabled
+      name: pfcon
+      repository: file://../pfcon
+      version: 3.0.0
+    - condition: orthanc.enabled
+      name: orthanc
+      repository: https://harbor-medical-ai.github.io/charts
+      version: 2.0.0
+    - name: util
+      repository: https://harbor-medical-ai.github.io/charts
+      version: 0.2.1
+    description: ChRIS is an open-source platform backend for medical compute.
+    digest: e0e98aa4029e00160285dd856b2b3cfbef4247582bf390503f9f9f2efa430cd2
+    home: https://chrisproject.org
+    icon: https://raw.githubusercontent.com/HARBOR-Medical-AI/charts/master/charts/chris/logo_chris.png
+    keywords:
+    - medicine
+    - science
+    - bioinformatics
+    - neuroscience
+    - scientific workflow system
+    maintainers:
+    - name: Rudolph Pienaar
+    name: chris
+    sources:
+    - https://github.com/HARBOR-Medical-AI/charts
+    - https://github.com/FNNDSC/ChRIS_ultron_backEnd
+    type: application
+    urls:
+    - https://github.com/HARBOR-Medical-AI/charts/releases/download/chris-1.2.0/chris-1.2.0.tgz
+    version: 1.2.0
+  - apiVersion: v2
     appVersion: 6.11.0
     created: "2026-12-13T22:21:08.809559556Z"
     dependencies:
@@ -2356,6 +2401,26 @@ entries:
     version: 1.0.0-rc.1
   pfcon:
   - apiVersion: v2
+    appVersion: 6.0.7
+    created: "2026-12-16T17:54:42.964011455Z"
+    dependencies:
+    - name: util
+      repository: https://harbor-medical-ai.github.io/charts
+      version: ~0.1.0
+    description: API for a ChRIS remote compute resource
+    digest: f34b385a47e76105ead0acd81d8dde218fd65349ddf2bf848d2e696765e17df9
+    home: https://chrisproject.org
+    maintainers:
+    - name: Rudolph Pienaar
+    name: pfcon
+    sources:
+    - https://github.com/HARBOR-Medical-AI/charts
+    - https://github.com/FNNDSC/pfcon
+    type: application
+    urls:
+    - https://github.com/HARBOR-Medical-AI/charts/releases/download/pfcon-3.0.0/pfcon-3.0.0.tgz
+    version: 3.0.0
+  - apiVersion: v2
     appVersion: 5.3.1
     created: "2026-12-13T22:21:08.994269739Z"
     dependencies:
@@ -2645,4 +2710,4 @@ entries:
     urls:
     - https://github.com/FNNDSC/charts/releases/download/util-0.1.0/util-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-13T22:21:08.994711938Z"
+generated: "2026-12-16T17:54:42.964361248Z"
