@@ -1,0 +1,97 @@
+suite: CUBE's shared cache (CACHE_URL)
+release:
+  name: cachy
+  namespace: ns
+templates:
+  - cache.yml
+  - cube-config.yml
+tests:
+  - it: should point CACHE_URL at the cache this release runs
+    template: cube-config.yml
+    documentSelector:
+      path: kind
+      value: ConfigMap
+    asserts:
+      - equal:
+          path: data.CACHE_URL
+          value: redis://cachy-chris-cache:6379/0
+  - it: should run Dragonfly in cache mode, keeping nothing, as the image's dfly user off OpenShift
+    template: cache.yml
+    documentSelector:
+      path: kind
+      value: Deployment
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.dragonflydb.io/dragonflydb/dragonfly:v2.0.2
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --cache_mode=true
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --dbfilename=
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --maxmemory=256mb
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 999
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.capabilities.drop
+          value: [ ALL ]
+      - equal:
+          path: spec.template.spec.volumes[0].emptyDir
+          value: {}
+  - it: should leave the UID to OpenShift's SCC
+    template: cache.yml
+    capabilities:
+      apiVersions:
+        - security.openshift.io/v1/SecurityContextConstraints
+    documentSelector:
+      path: kind
+      value: Deployment
+    asserts:
+      - notExists:
+          path: spec.template.spec.securityContext.runAsUser
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+  - it: should serve the cache on its port
+    template: cache.yml
+    documentSelector:
+      path: kind
+      value: Service
+    asserts:
+      - equal:
+          path: spec.ports[0].port
+          value: 6379
+  - it: should run no cache when disabled
+    template: cache.yml
+    set:
+      cache.enabled: false
+      cube.config.CACHE_URL: redis://elsewhere:6379/3
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: should take a cache of the operator's own
+    template: cube-config.yml
+    set:
+      cache.enabled: false
+      cube.config.CACHE_URL: redis://elsewhere:6379/3
+    documentSelector:
+      path: kind
+      value: ConfigMap
+    asserts:
+      - equal:
+          path: data.CACHE_URL
+          value: redis://elsewhere:6379/3
+  - it: should refuse a CUBE with no cache
+    template: cube-config.yml
+    set:
+      cache.enabled: false
+    asserts:
+      - failedTemplate:
+          errorMessage: "CUBE (>= 6.12) needs CACHE_URL: set cache.enabled=true, or cube.config.CACHE_URL (cube.secrets.CACHE_URL with a password) to a cache server of your own."

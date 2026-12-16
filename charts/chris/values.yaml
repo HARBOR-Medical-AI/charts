@@ -141,23 +141,64 @@ cube:
     accessModes: [ "ReadWriteOnce" ]
     storageClass: ""
 
-  # -- Main celery worker configuration.
+  # -- The Celery workers. CUBE (>= 6.12) gives each class of task a queue of its own
+  # -- (core/celery.py): submit, status, register, register_large, delete, cleanup, pacs and
+  # -- periodic. The names of the queues are CUBE's contract; which worker consumes which is
+  # -- the deployment's, and these five are the ones CUBE's own docker-compose.yml runs.
+
+  # -- Worker of the short tasks: job submissions to pfcon and status checks.
   workerMains:
     # -- Command to run for the main worker.
-    command: ["celery", "-A", "core", "worker", "-c", "4", "-l", "info", "-Q", "main1,main2"]
+    command: ["celery", "-A", "core", "worker", "-c", "4", "-l", "info", "-Q", "submit,status"]
     # -- Resources for the main worker.
-    # -- If an out-of-network pfcon is configured, recommended memory limit is twice
-    # -- the largest anticipated plugin instance output directory's total size.
-    # -- This is because of inefficient implementation, see https://github.com/FNNDSC/ChRIS_ultron_backEnd/issues/377
     resources:
       requests:
-        memory: 2Gi
-        cpu: 500m
+        memory: 1Gi
+        cpu: 250m
       limits:
         memory: 2Gi
         cpu: 500m
 
-  # -- Periodic celery worker configuration.
+  # -- Worker of the output registrations of few files. Every registration starts here; one of more
+  # -- than CUBE_CELERY_REGISTER_FAST_MAX_FILES files (100) goes on to workerHeavy. Its tasks are
+  # -- acknowledged when they end, so it stops with a cold shutdown after a short wait
+  # -- (REMAP_SIGTERM=SIGQUIT, CUBE_CELERY_SOFT_SHUTDOWN_TIMEOUT=10), which gives the broker its
+  # -- running registrations back.
+  workerRegister:
+    command: ["celery", "-A", "core", "worker", "-c", "2", "-l", "info", "-Q", "register", "--disable-prefetch"]
+    resources:
+      requests:
+        memory: 512Mi
+        cpu: 100m
+      limits:
+        memory: 1Gi
+        cpu: 500m
+
+  # -- Worker of the registrations of many files and the deletions (of feeds, folders, plugin
+  # -- instances and PACS series): minutes to hours each. It stops as workerRegister does.
+  workerHeavy:
+    command: ["celery", "-A", "core", "worker", "-c", "4", "-l", "info", "-Q", "register_large,delete", "--disable-prefetch"]
+    resources:
+      requests:
+        memory: 1Gi
+        cpu: 100m
+      limits:
+        memory: 2Gi
+        cpu: 500m
+
+  # -- Worker of the background tasks: the remote cleanup of ended plugin instances, and PACS
+  # -- series registration, DICOMweb indexing and PACS queries.
+  workerBackground:
+    command: ["celery", "-A", "core", "worker", "-c", "2", "-l", "info", "-Q", "cleanup,pacs", "--disable-prefetch"]
+    resources:
+      requests:
+        memory: 512Mi
+        cpu: 100m
+      limits:
+        memory: 1Gi
+        cpu: 250m
+
+  # -- Worker of the beat's periodic tasks.
   workerPeriodic:
     # -- Command to run for the periodic worker.
     command: ['celery', '-A', 'core', 'worker', '-c', '2', '-l', 'info', '-Q', 'periodic']
@@ -210,6 +251,36 @@ cube:
       initialDelaySeconds: 5
       periodSeconds: 5
       timeoutSeconds: 5
+
+# -- CUBE's shared cache (CACHE_URL, required from CUBE 6.12): the status checks' markers and the
+# -- locks of the scheduling task and of each instance's container deletion. A Redis-protocol server
+# -- of its own, never the Celery broker's, that evicts when full and keeps nothing: Dragonfly in
+# -- cache mode, as CUBE's own docker-compose.yml runs it. Everything in it may vanish; CUBE starts
+# -- without it and goes on without its locks until it answers.
+cache:
+  # -- Run the cache in this release. false: set cube.config.CACHE_URL (or cube.secrets.CACHE_URL,
+  # -- when it carries a password) to a server of your own.
+  enabled: true
+  image:
+    repository: docker.dragonflydb.io/dragonflydb/dragonfly
+    pullPolicy: IfNotPresent
+    tag: "v2.0.2"
+  # -- The most memory the cache holds before it evicts (Dragonfly's --maxmemory); keep it under
+  # -- the container's memory limit.
+  maxmemory: 256mb
+  # -- Dragonfly's threads (--proactor_threads); each needs 256 MiB of maxmemory at least.
+  threads: 1
+  port: 6379
+  resources:
+    requests:
+      memory: 320Mi
+      cpu: 100m
+    limits:
+      memory: 512Mi
+      cpu: 500m
+  # -- Run the cache as the image's dfly user (999:999). Default: detect OpenShift; there, false
+  # -- (the SCC assigns the UID); elsewhere, true.
+  setSecurityContext:
 
 # -- Specify a secret containing connection parameters for the PostgreSQL database.
 # -- Ignore if `postgres.enabled=true`.

@@ -13,7 +13,7 @@ metadata:
 ---
 
 {{- /*
-What pfcon's KubernetesManager (pfcon/compute/kubernetesmgr.py, 5.3.1) calls, in JOB_NAMESPACE:
+What pfcon's KubernetesManager (pfcon/compute/kubernetesmgr.py, 5.3.1 and 6.0.7) calls, for plugin and data operation Jobs alike, in JOB_NAMESPACE:
   jobs      create (create_namespaced_job), get (read_namespaced_job), delete (delete_namespaced_job)
   pods      list (list_namespaced_pod, by job-name label)
   pods/log  get (read_namespaced_pod_log)

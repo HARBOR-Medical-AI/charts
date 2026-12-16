@@ -10,12 +10,12 @@ dependencies:
   version: 9.0.20
 - name: pfcon
   repository: file://../pfcon
-  version: 2.0.0
+  version: 3.0.0
 - name: orthanc
   repository: https://harbor-medical-ai.github.io/charts
   version: 2.0.0
 - name: util
   repository: https://harbor-medical-ai.github.io/charts
   version: 0.2.1
-digest: sha256:e2bd6de9512274545e5ccf6bf290b17e4f142aae7c66c6e33dd83b6ada5c94d2
-generated: "2026-12-13T16:51:23.913330312-05:00"
+digest: sha256:d0ef6c4826362b3eced8b85254ff36dfed4c11b9671de5fa0b1d3e45f33e8d6a
+generated: "2026-12-16T11:42:45.224924379-05:00"

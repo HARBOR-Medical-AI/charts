@@ -9,6 +9,21 @@ cube:
       requests:
         memory: 400Mi
         cpu: 100m
+  workerRegister:
+    resources:
+      requests:
+        memory: 400Mi
+        cpu: 100m
+  workerHeavy:
+    resources:
+      requests:
+        memory: 400Mi
+        cpu: 100m
+  workerBackground:
+    resources:
+      requests:
+        memory: 400Mi
+        cpu: 100m
   workerPeriodic:
     resources:
       requests:

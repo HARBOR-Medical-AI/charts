@@ -4,7 +4,9 @@
 #
 # pfcon (>= 5.3) is one container: it runs plugin instances itself, as
 # Kubernetes Jobs in the release's namespace, on the storebase
-# PersistentVolumeClaim. There is no pman.
+# PersistentVolumeClaim. There is no pman. pfcon 6 also runs each data
+# operation (the copy of a job's inputs, the upload of its outputs, the
+# deletion of its files) as a Job of its own, from the op-job image below.
 
 imagePullSecrets: []
 nameOverride: ""
@@ -59,7 +61,15 @@ pfcon:
   image:
     repository: ghcr.io/fnndsc/pfcon
     pullPolicy: IfNotPresent
-    # Overrides the image tag whose default is the chart appVersion (5.3.1).
+    # Overrides the image tag whose default is the chart appVersion (6.0.7).
+    tag: ""
+
+  # -- The image of the data operation Jobs (copy, upload, delete) pfcon runs in-network
+  # -- (PFCON_OP_IMAGE). The fslink and filesystem storage take ghcr.io/fnndsc/pfconopjob;
+  # -- swift and s3 take ghcr.io/fnndsc/pfconopjob-swift and ghcr.io/fnndsc/pfconopjob-s3.
+  opJobImage:
+    repository: ghcr.io/fnndsc/pfconopjob
+    # Overrides the image tag whose default is the chart appVersion (6.0.7): it must be pfcon's own.
     tag: ""
 
   resources:
@@ -86,7 +96,7 @@ pfcon:
   # -- The variables this chart sets from values (SECRET_KEY, PFCON_INNETWORK, STORAGE_ENV,
   # -- STOREBASE_MOUNT, CONTAINER_ENV, COMPUTE_VOLUME_TYPE, VOLUME_NAME, JOB_NAMESPACE,
   # -- NODE_SELECTOR, JOB_LABELS, IMAGE_PULL_SECRETS, REMOVE_JOBS, ENABLE_HOME_WORKAROUND,
-  # -- SHM_SIZE, CONTAINER_USER) are refused here.
+  # -- SHM_SIZE, CONTAINER_USER, PFCON_OP_IMAGE) are refused here.
   extraEnv:
     GUNICORN_CMD_ARGS: "--workers=4 --timeout=3600"
 

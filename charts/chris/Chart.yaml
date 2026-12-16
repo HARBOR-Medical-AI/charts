@@ -17,8 +17,8 @@ keywords:
 icon: https://raw.githubusercontent.com/HARBOR-Medical-AI/charts/master/charts/chris/logo_chris.png
 
 type: application
-version: "1.1.0"
-appVersion: "6.11.0"
+version: "1.2.0"
+appVersion: "6.12.0"
 
 maintainers:
 - name: Rudolph Pienaar
@@ -35,7 +35,7 @@ dependencies:
   version: "9.0.20"
   repository: "oci://registry-1.docker.io/bitnamicharts"
 - name: pfcon
-  version: "2.0.0"
+  version: "3.0.0"
   # The pfcon chart beside this one, packaged into this chart on release.
   repository: "file://../pfcon"
   condition: pfcon.enabled

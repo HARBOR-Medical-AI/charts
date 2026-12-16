@@ -1,0 +1,5 @@
+{{- include "cube.deployment" (mustMerge (dict
+  "name" "worker-background"
+  "command" .Values.cube.workerBackground.command
+  "resources" .Values.cube.workerBackground.resources
+) . ) -}}
