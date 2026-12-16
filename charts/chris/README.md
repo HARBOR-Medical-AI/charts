@@ -16,13 +16,33 @@ helm repo update
 helm install --create-namespace -n chris chris fnndsc/chris
 ```
 
-The chart runs CUBE 6.11.0 with pfcon 5.3.1.
+The chart runs CUBE 6.12.0 with pfcon 6.0.7.
 
 ## Architecture
 
 The [_ChRIS_ backend](https://github.com/FNNDSC/ChRIS_ultron_backEnd) is a Python Django application.
-It depends on a Postgres database, RabbitMQ, and several ancillary services (celery workers).
+It depends on a Postgres database, RabbitMQ, a shared cache, and several ancillary services (celery workers).
 Postgres and RabbitMQ are created via subcharts packaged by Bitnami. The ancillary services are defined as Deployments.
+
+### Celery workers
+
+CUBE (6.12 and later) gives each class of Celery task a queue of its own. The chart runs five workers, as CUBE's own `docker-compose.yml` does:
+
+| Deployment | Queues | Values |
+|---|---|---|
+| `worker-mains` | `submit`, `status` | `cube.workerMains` |
+| `worker-register` | `register` | `cube.workerRegister` |
+| `worker-heavy` | `register_large`, `delete` | `cube.workerHeavy` |
+| `worker-background` | `cleanup`, `pacs` | `cube.workerBackground` |
+| `worker-periodic` | `periodic` | `cube.workerPeriodic` |
+
+`worker-register` and `worker-heavy` stop with a cold shutdown after ten seconds (`REMAP_SIGTERM=SIGQUIT`, `CUBE_CELERY_SOFT_SHUTDOWN_TIMEOUT=10`), which gives the broker their running registrations back.
+
+### Shared cache
+
+CUBE (6.12 and later) needs `CACHE_URL`: a Redis-protocol server of its own, never the Celery broker's, that evicts when full and keeps nothing.
+The chart runs one (`templates/cache.yml`): Dragonfly in cache mode, `cache.maxmemory` (256mb) on one thread, its `/data` an emptyDir, as the image's `dfly` user (999) or, on OpenShift, the UID the SCC assigns.
+With `cache.enabled=false`, set `cube.config.CACHE_URL` (or `cube.secrets.CACHE_URL`, when it carries a password) to a server of your own; the chart refuses an install with neither.
 
 ### `heart.yml`
 
@@ -43,9 +63,18 @@ The (not private) "server" from `templates/server.yml` is "scalable" and intende
 
 The [pfcon](https://github.com/FNNDSC/pfcon) subchart (`charts/pfcon`, packaged into this chart) is the compute resource CUBE registers as `innetwork`.
 It is one container: pfcon (5.3 and later) runs each plugin instance itself, as a Kubernetes Job in the release's namespace that mounts the storebase PersistentVolumeClaim CUBE and pfcon share.
+pfcon 6 runs each data operation of a job (the copy of its inputs, the upload of its outputs, the deletion of its files) as a Job too, from `pfcon.pfcon.opJobImage` (`ghcr.io/fnndsc/pfconopjob`, tagged with pfcon's version), as the UID pfcon runs as.
 pfcon's ServiceAccount has a Role in that namespace to create, read and delete Jobs, list their Pods and read their logs.
 The Jobs are configured under `pfcon.jobs` (node selector, labels, image pull secrets, container user).
 With a ReadWriteOnce storebase and `cube.enablePodAffinityWorkaround=true`, set both `pfcon.nodeSelector` and `pfcon.jobs.nodeSelector` to the same node.
+
+### Upgrading from 1.1.x
+
+1.2.0 moves to CUBE 6.12.0 and pfcon 6.0.7 (the pfcon chart 3.0.0). The pair goes together: pfcon 6 renamed its jobs API, which CUBE 6.11 still calls, and CUBE 6.12 calls the new one.
+
+- `cube.workerMains.command` consumed `main1,main2`, queues CUBE 6.12 no longer has. A values file that sets it must name `submit,status`; the other queues have workers of their own (above).
+- CUBE needs `CACHE_URL`; the chart runs a cache unless `cache.enabled=false`.
+- Download tokens are signed with HS512 from CUBE 6.12, so a link made before the upgrade (10 minutes long) stops working at it. Nothing else is asked of the upgrade: the key is derived from the same `DJANGO_SECRET_KEY`.
 
 ### Upgrading from 1.0.x
 

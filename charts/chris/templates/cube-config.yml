@@ -32,6 +32,13 @@ data:
   {{- if (not (hasKey (merge .Values.cube.config .Values.cube.secrets) "CHRIS_STORE_URL")) }}
   CHRIS_STORE_URL: 'https://cube.chrisproject.org/api/v1/'
   {{- end }}
+  {{- if (not (hasKey (merge (deepCopy .Values.cube.config) .Values.cube.secrets) "CACHE_URL")) }}
+  {{- if .Values.cache.enabled }}
+  CACHE_URL: {{ include "chris.cache.url" . | quote }}
+  {{- else }}
+  {{- fail "CUBE (>= 6.12) needs CACHE_URL: set cache.enabled=true, or cube.config.CACHE_URL (cube.secrets.CACHE_URL with a password) to a cache server of your own." }}
+  {{- end }}
+  {{- end }}
   {{- if (not (hasKey (merge .Values.cube.config .Values.cube.secrets) "PFDCM_ADDRESS")) }}
   PFDCM_ADDRESS: {{ include "chris.pfdcmInternalAddress" . | quote }}
   {{- end }}

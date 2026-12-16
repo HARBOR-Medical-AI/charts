@@ -94,6 +94,10 @@ env:
         name: {{ get $val "name" }}
         key: {{ get $val "key" }}
   {{- end }}
+  {{- range $name, $val := .plainEnv }}
+  - name: {{ $name }}
+    value: {{ $val | quote }}
+  {{- end }}
 {{- end }}
 
 {{- /* Helper function to get the name of an item of a key. If unspecified in Values, use a default name

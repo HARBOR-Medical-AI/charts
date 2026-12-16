@@ -1,0 +1,99 @@
+{{- /*
+CUBE's shared cache (CACHE_URL): Dragonfly in cache mode, as CUBE's docker-compose.yml runs
+chris-cache. It evicts when full (--cache_mode=true) and writes no snapshot (--dbfilename=), so its
+/data is an emptyDir. Apart from the Celery broker, whose host and port CUBE refuses for it.
+*/ -}}
+{{- if .Values.cache.enabled }}
+{{- $isOpenShift := .Capabilities.APIVersions.Has "security.openshift.io/v1/SecurityContextConstraints" }}
+{{- $setSecurityContext := ternary .Values.cache.setSecurityContext (not $isOpenShift) (kindIs "bool" .Values.cache.setSecurityContext) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "chris.cache.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "chris.cache.matcher" . | nindent 4 }}
+    {{- include "chris.labels" . | nindent 4 }}
+  annotations:
+    kubernetes.io/description: "CUBE's shared cache (Dragonfly in cache mode): markers and locks, nothing kept"
+spec:
+  replicas: 1
+  {{- /* One server: the locks and markers are only shared on one. */}}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "chris.cache.matcher" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "chris.cache.matcher" . | nindent 8 }}
+        {{- include "chris.labels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+        {{- if $setSecurityContext }}
+        {{- if .Values.global.podSecurityContext }}
+        {{- toYaml .Values.global.podSecurityContext | nindent 8 }}
+        {{- else }}
+        {{- /* the image's dfly user */}}
+        runAsUser: 999
+        runAsGroup: 999
+        {{- end }}
+        {{- end }}
+      containers:
+        - name: cache
+          image: "{{ .Values.cache.image.repository }}:{{ .Values.cache.image.tag }}"
+          imagePullPolicy: {{ .Values.cache.image.pullPolicy }}
+          args:
+            - "--version_check=false"
+            - "--cache_mode=true"
+            - "--dbfilename="
+            - "--proactor_threads={{ int64 .Values.cache.threads }}"
+            - "--maxmemory={{ .Values.cache.maxmemory }}"
+            - "--port={{ int64 .Values.cache.port }}"
+          ports:
+            - name: redis
+              containerPort: {{ .Values.cache.port }}
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "redis-cli -p {{ int64 .Values.cache.port }} ping | grep -q PONG"]
+            periodSeconds: 5
+            timeoutSeconds: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ "ALL" ]
+          resources:
+            {{- toYaml .Values.cache.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "chris.cache.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "chris.cache.matcher" . | nindent 4 }}
+    {{- include "chris.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "chris.cache.matcher" . | nindent 4 }}
+  ports:
+    - name: redis
+      protocol: TCP
+      port: {{ .Values.cache.port }}
+      targetPort: redis
+{{- end }}

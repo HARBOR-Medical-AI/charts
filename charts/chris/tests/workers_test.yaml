@@ -1,0 +1,60 @@
+suite: CUBE's Celery workers, one per class of queue
+release:
+  name: wk
+  namespace: ns
+templates:
+  - worker-mains.yml
+  - worker-register.yml
+  - worker-background.yml
+  - worker-periodic.yml
+tests:
+  - it: should consume the submit and status queues on worker-mains
+    template: worker-mains.yml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: ["celery", "-A", "core", "worker", "-c", "4", "-l", "info", "-Q", "submit,status"]
+  - it: should consume the register queue on worker-register, with a cold shutdown
+    template: worker-register.yml
+    documentIndex: 0
+    asserts:
+      - equal:
+          path: metadata.name
+          value: wk-chris-worker-register
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: ["celery", "-A", "core", "worker", "-c", "2", "-l", "info", "-Q", "register", "--disable-prefetch"]
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: REMAP_SIGTERM, value: SIGQUIT }
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: CUBE_CELERY_SOFT_SHUTDOWN_TIMEOUT, value: "10" }
+  - it: should consume register_large and delete on worker-heavy, with a cold shutdown
+    template: worker-register.yml
+    documentIndex: 1
+    asserts:
+      - equal:
+          path: metadata.name
+          value: wk-chris-worker-heavy
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: ["celery", "-A", "core", "worker", "-c", "4", "-l", "info", "-Q", "register_large,delete", "--disable-prefetch"]
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: REMAP_SIGTERM, value: SIGQUIT }
+  - it: should consume cleanup and pacs on worker-background
+    template: worker-background.yml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: ["celery", "-A", "core", "worker", "-c", "2", "-l", "info", "-Q", "cleanup,pacs", "--disable-prefetch"]
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: { name: REMAP_SIGTERM, value: SIGQUIT }
+  - it: should consume periodic on worker-periodic
+    template: worker-periodic.yml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: ["celery", "-A", "core", "worker", "-c", "2", "-l", "info", "-Q", "periodic"]

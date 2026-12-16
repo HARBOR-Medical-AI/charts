@@ -69,6 +69,20 @@ app.kubernetes.io/name: {{ include "chris.heart.appName" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
+{{- define "chris.cache.name" -}}
+{{ include "chris.fullname" . }}-cache
+{{- end -}}
+
+{{- define "chris.cache.matcher" -}}
+app.kubernetes.io/name: {{ include "chris.name" . }}-cache
+app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end -}}
+
+{{- /* CUBE's CACHE_URL for the cache this release runs: its logical database 0. */ -}}
+{{- define "chris.cache.url" -}}
+redis://{{ include "chris.cache.name" . }}:{{ .Values.cache.port }}/0
+{{- end -}}
+
 {{/*
 pfdcm stuff
 --------------------------------------------------------------------------------

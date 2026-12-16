@@ -1,0 +1,19 @@
+{{- /*
+The register queue's tasks are acknowledged when they end, and the deletions take minutes to hours:
+both workers stop with a cold shutdown after a short wait, which gives the broker their running
+registrations back at once (CUBE's docker-compose.yml, worker-register and worker-heavy).
+*/ -}}
+{{- $coldShutdown := dict "REMAP_SIGTERM" "SIGQUIT" "CUBE_CELERY_SOFT_SHUTDOWN_TIMEOUT" "10" -}}
+{{- include "cube.deployment" (mustMerge (dict
+  "name" "worker-register"
+  "command" .Values.cube.workerRegister.command
+  "resources" .Values.cube.workerRegister.resources
+  "plainEnv" $coldShutdown
+) . ) }}
+---
+{{ include "cube.deployment" (mustMerge (dict
+  "name" "worker-heavy"
+  "command" .Values.cube.workerHeavy.command
+  "resources" .Values.cube.workerHeavy.resources
+  "plainEnv" $coldShutdown
+) . ) -}}

@@ -17,6 +17,7 @@ tests:
       - equal: { path: data.JOB_LABELS, value: chrisproject.org/job=plugininstance }
       - equal: { path: data.REMOVE_JOBS, value: "yes" }
       - equal: { path: data.ENABLE_HOME_WORKAROUND, value: "yes" }
+      - equal: { path: data.PFCON_OP_IMAGE, value: "ghcr.io/fnndsc/pfconopjob:6.0.7" }
       - notExists: { path: data.NODE_SELECTOR }
       - notExists: { path: data.IMAGE_PULL_SECRETS }
       - notExists: { path: data.SHM_SIZE }
@@ -40,3 +41,9 @@ tests:
       - equal: { path: data.REMOVE_JOBS, value: "no" }
       - equal: { path: data.ENABLE_HOME_WORKAROUND, value: "no" }
       - equal: { path: data.SHM_SIZE, value: "1024" }
+  - it: should take another op-job image for the data operation Jobs
+    set:
+      pfcon.opJobImage.repository: registry.example.org/pfconopjob-s3
+      pfcon.opJobImage.tag: 6.0.7-patched
+    asserts:
+      - equal: { path: data.PFCON_OP_IMAGE, value: "registry.example.org/pfconopjob-s3:6.0.7-patched" }

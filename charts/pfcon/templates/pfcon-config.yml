@@ -1,7 +1,7 @@
 {{- if hasKey .Values "pman" }}
 {{- fail "pfcon chart 2.x has no pman: pfcon runs plugin Jobs itself. Move pman.extraEnv.NODE_SELECTOR to jobs.nodeSelector, pman.setSecurityContext to jobs.setSecurityContext, pman.extraEnv.CONTAINER_USER to jobs.containerUser, other pman.extraEnv to jobs.* or pfcon.extraEnv, and drop the rest of pman.*." }}
 {{- end }}
-{{- $reserved := list "SECRET_KEY" "PFCON_INNETWORK" "STORAGE_ENV" "STOREBASE_MOUNT" "CONTAINER_ENV" "COMPUTE_VOLUME_TYPE" "VOLUME_NAME" "JOB_NAMESPACE" "NODE_SELECTOR" "JOB_LABELS" "IMAGE_PULL_SECRETS" "REMOVE_JOBS" "ENABLE_HOME_WORKAROUND" "SHM_SIZE" "CONTAINER_USER" }}
+{{- $reserved := list "SECRET_KEY" "PFCON_INNETWORK" "STORAGE_ENV" "STOREBASE_MOUNT" "CONTAINER_ENV" "COMPUTE_VOLUME_TYPE" "VOLUME_NAME" "JOB_NAMESPACE" "NODE_SELECTOR" "JOB_LABELS" "IMAGE_PULL_SECRETS" "REMOVE_JOBS" "ENABLE_HOME_WORKAROUND" "SHM_SIZE" "CONTAINER_USER" "PFCON_OP_IMAGE" }}
 {{- range $reserved }}
 {{- if (hasKey $.Values.pfcon.extraEnv .) }}
 {{- fail (printf "Do not set pfcon.extraEnv.%s: the chart sets it from values (see values.yaml)." .) }}
@@ -39,6 +39,8 @@ data:
   {{- with .Values.jobs.imagePullSecrets }}
   IMAGE_PULL_SECRETS: {{ join "," . | quote }}
   {{- end }}
+  {{- /* pfcon 6 runs each data operation of an in-network job (copy, upload, delete) as a Job of this image. */}}
+  PFCON_OP_IMAGE: {{ printf "%s:%s" .Values.pfcon.opJobImage.repository (.Values.pfcon.opJobImage.tag | default .Chart.AppVersion) | quote }}
   REMOVE_JOBS: {{ ternary "yes" "no" .Values.jobs.removeJobs | quote }}
   ENABLE_HOME_WORKAROUND: {{ ternary "yes" "no" .Values.jobs.enableHomeWorkaround | quote }}
   {{- with .Values.jobs.shmSize }}

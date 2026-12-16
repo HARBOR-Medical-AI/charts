@@ -26,6 +26,12 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "Do not set pfcon.extraEnv.NODE_SELECTOR: the chart sets it from values (see values.yaml)."
+  - it: should not allow pfcon.extraEnv.PFCON_OP_IMAGE to be set
+    set:
+      pfcon.extraEnv.PFCON_OP_IMAGE: "ghcr.io/fnndsc/pfconopjob:latest"
+    asserts:
+      - failedTemplate:
+          errorMessage: "Do not set pfcon.extraEnv.PFCON_OP_IMAGE: the chart sets it from values (see values.yaml)."
   - it: should refuse pman values, which pfcon chart 2.x no longer reads
     set:
       pman.extraEnv.NODE_SELECTOR: "kubernetes.io/hostname=n1"

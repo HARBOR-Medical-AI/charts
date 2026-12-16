@@ -8,8 +8,8 @@ sources:
 - https://github.com/FNNDSC/pfcon
 
 type: application
-version: "2.0.0"
-appVersion: "5.3.1"
+version: "3.0.0"
+appVersion: "6.0.7"
 
 maintainers:
 - name: Rudolph Pienaar
