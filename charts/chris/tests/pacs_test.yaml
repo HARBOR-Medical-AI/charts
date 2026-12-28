@@ -1,0 +1,60 @@
+suite: PFDCM, oxidicom and Orthanc as installed
+release:
+  name: pacs
+  namespace: ns
+set:
+  pfdcm.enabled: true
+  orthanc.enabled: true
+  orthanc.config.DicomModalities:
+    ChRIS: [ ChRIS, pacs-oxidicom, 11111 ]
+tests:
+  - it: should name this release's Orthanc, by its AE title, at the Service the orthanc chart makes
+    template: pfdcm/config.yml
+    asserts:
+      - matchRegex: { path: 'stringData["pacs.json"]', pattern: '"ORTHANC": \{' }
+      - matchRegex: { path: 'stringData["pacs.json"]', pattern: '"aec": "ORTHANC"' }
+      - matchRegex: { path: 'stringData["pacs.json"]', pattern: '"serverIP": "pacs-orthanc"' }
+      - matchRegex: { path: 'stringData["pacs.json"]', pattern: '"serverPort": "4242"' }
+  - it: should follow an Orthanc with a name and an AE title of its own
+    set:
+      orthanc.fullnameOverride: archive
+      orthanc.config.DicomAet: ARCHIVE
+    template: pfdcm/config.yml
+    asserts:
+      - matchRegex: { path: 'stringData["pacs.json"]', pattern: '"ARCHIVE": \{' }
+      - matchRegex: { path: 'stringData["pacs.json"]', pattern: '"serverIP": "archive"' }
+  - it: should keep the PACS of the values beside it
+    set:
+      pfdcm.additionalConfig.pacs.services.hospital.info.aec: HOSPITAL
+    template: pfdcm/config.yml
+    asserts:
+      - matchRegex: { path: 'stringData["pacs.json"]', pattern: '"hospital": \{' }
+      - matchRegex: { path: 'stringData["pacs.json"]', pattern: '"ORTHANC": \{' }
+  - it: should register series through the queue CUBE's background worker consumes
+    template: pfdcm/oxidicom-deployment.yml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: OXIDICOM_QUEUE_NAME, value: pacs }
+  - it: should make one Route for PFDCM
+    set:
+      pfdcm.route.enabled: true
+      pfdcm.route.host: pfdcm.example.org
+    template: pfdcm/pfdcm.yml
+    documentSelector: { path: kind, value: Route }
+    asserts:
+      - equal: { path: metadata.name, value: pacs-chris-pfdcm }
+      - equal: { path: spec.to.name, value: pacs-chris-pfdcm }
+  - it: should restart PFDCM when its PACS change
+    template: pfdcm/pfdcm.yml
+    documentSelector: { path: kind, value: Deployment }
+    asserts:
+      - exists: { path: 'spec.template.metadata.annotations["checksum/pacs"]' }
+  - it: should name each variable of the in-cluster registration once
+    template: heart.yml
+    documentSelector: { path: kind, value: Deployment }
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers[2].env
+          content: { name: PFCON_USER, valueFrom: { secretKeyRef: { name: pacs-pfcon, key: PFCON_USER } } }
+          count: 1

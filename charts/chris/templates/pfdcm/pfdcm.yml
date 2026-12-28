@@ -5,6 +5,9 @@
 {{- $_ := set $values "volumes" (include "pfdcm.volumes" . | fromYamlArray) -}}
 {{- $_ := set $values "volumeMounts" (include "pfdcm.volumeMounts" . | fromYamlArray) -}}
 
+{{- /* PFDCM reads its PACS once, at its start. */ -}}
+{{- $_ := set $values "podAnnotations" (merge (dict "checksum/pacs" (include "pfdcm.pacs" . | sha256sum)) ($values.podAnnotations | default dict)) -}}
+
 {{- if (not (hasKey $values "containerPort")) -}}
 {{- $_ := set $values "containerPort" .Values.pfdcm.service.port -}}
 {{- end -}}

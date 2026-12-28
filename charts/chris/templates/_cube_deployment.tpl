@@ -22,7 +22,7 @@ spec:
       app.kubernetes.io/instance: {{ .Release.Name }}
   template:
     metadata:
-      {{- with (default (dict) .podAnnotations | mustMerge (dict "kubectl.kubernetes.io/default-container" .name)) }}
+      {{- with (default (dict) .podAnnotations | mustMerge (dict "kubectl.kubernetes.io/default-container" .name "checksum/cube-config" (include "cube.configChecksum" .))) }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}

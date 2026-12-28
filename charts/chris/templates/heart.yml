@@ -16,10 +16,11 @@ spec:
       {{- include "chris.heart.matcher" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.podAnnotations }}
       annotations:
+        checksum/cube-config: {{ include "cube.configChecksum" . }}
+        {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- end }}
       labels:
         {{- include "chris.heart.matcher" . | nindent 8 }}
         {{- include "cube.labels" . | nindent 8 }}
@@ -84,16 +85,6 @@ spec:
             "PFCON_PASSWORD" (dict "valueFrom" "secretKeyRef" "name" $pfconSecret "key" "PFCON_PASSWORD")
           ) }}
           {{- include "cube.container" (mustMerge (dict "moreEnv" $pfconEnv) .) | nindent 10 }}
-            - name: PFCON_USER
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Release.Name }}-pfcon
-                  key: PFCON_USER
-            - name: PFCON_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Release.Name }}-pfcon
-                  key: PFCON_PASSWORD
         {{- end }}
 
         - name: wait-rabbitmq

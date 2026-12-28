@@ -61,7 +61,7 @@ pfcon:
   image:
     repository: ghcr.io/fnndsc/pfcon
     pullPolicy: IfNotPresent
-    # Overrides the image tag whose default is the chart appVersion (6.0.7).
+    # Overrides the image tag whose default is the chart appVersion (7.0.0).
     tag: ""
 
   # -- The image of the data operation Jobs (copy, upload, delete) pfcon runs in-network
@@ -69,7 +69,7 @@ pfcon:
   # -- swift and s3 take ghcr.io/fnndsc/pfconopjob-swift and ghcr.io/fnndsc/pfconopjob-s3.
   opJobImage:
     repository: ghcr.io/fnndsc/pfconopjob
-    # Overrides the image tag whose default is the chart appVersion (6.0.7): it must be pfcon's own.
+    # Overrides the image tag whose default is the chart appVersion (7.0.0): it must be pfcon's own.
     tag: ""
 
   resources:
@@ -98,7 +98,8 @@ pfcon:
   # -- NODE_SELECTOR, JOB_LABELS, IMAGE_PULL_SECRETS, REMOVE_JOBS, ENABLE_HOME_WORKAROUND,
   # -- SHM_SIZE, CONTAINER_USER, PFCON_OP_IMAGE) are refused here.
   extraEnv:
-    GUNICORN_CMD_ARGS: "--workers=4 --timeout=3600"
+    # --no-control-socket: gunicorn logs an error at each start under a user without a writable home
+    GUNICORN_CMD_ARGS: "--workers=4 --no-control-socket"
 
   # -- pfcon container hostPort.
   hostPort:

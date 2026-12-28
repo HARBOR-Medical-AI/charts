@@ -126,9 +126,9 @@ cube:
   # -- Plugins which CUBE is hard-coded to depend on should be listed here.
   # -- To add plugins for general use, see https://chrisproject.org/docs/tutorials/upload_plugin
   plugins:
-    - https://cube.chrisproject.org/api/v1/plugins/1/   # pl-dircopy
-    - https://cube.chrisproject.org/api/v1/plugins/2/   # pl-tsdircopy
-    - https://cube.chrisproject.org/api/v1/plugins/3/   # pl-topologicalcopy
+    - https://cube.chrisproject.org/api/v1/plugins/45/   # pl-dircopy 3.0.0
+    - https://cube.chrisproject.org/api/v1/plugins/169/  # pl-tsdircopy 2.0.0
+    - https://cube.chrisproject.org/api/v1/plugins/168/  # pl-topologicalcopy 2.0.0
 
   # -- CUBE files storage
   storage:
@@ -692,6 +692,10 @@ pfdcm:
 
     # -- Optional configurations of oxidicom.
     config:
+      # -- The Celery queue a received series is registered through. It must be one that
+      # -- `cube.workerBackground.command` consumes: CUBE 6.12 registers series from `pacs`.
+      queueName: pacs
+
       # -- number of DICOM listener threads
       # -- ref: https://chrisproject.org/docs/oxidicom/deployment#performance-tuning
       listenerThreads: 8
@@ -723,7 +727,7 @@ pfdcm:
         memory: 256Mi
 
 # -- Orthanc open-source PACS server subchart.
-# -- Ref: `helm show values fnndsc/orthanc --version 2.0.0`
+# -- Ref: `helm show values fnndsc/orthanc --version 4.1.0`
 orthanc:
   # -- Enable Orthanc. If true, it is recommended to also set pfdcm.enabled=true.
   enabled: false
@@ -743,6 +747,8 @@ orthanc:
     tag: ""
 
   # -- PersistentVolumeClaim storage configuration
+  # -- Without both volumes Orthanc keeps its studies in the container: they are lost when
+  # -- its pod ends, and on OpenShift, where the container may not write there, it does not start.
   persistence:
     index:
       # -- Enable Orthanc SQLite index data persistence using PVC
@@ -752,7 +758,7 @@ orthanc:
       # -- PVC Storage Class for Orthanc SQLite index
       storageClass:
       # -- PVC Access Mode for Orthanc SQLite index
-      accessModes: [ ReadWriteOncePod ]
+      accessModes: [ ReadWriteOnce ]
       # -- PVC Storage Request for Orthanc SQLite index
       size: 1Gi
       # -- Annotations for the PVC
@@ -783,6 +789,10 @@ orthanc:
     # -- The logical name of this instance of Orthanc. This one is
     # -- displayed in Orthanc Explorer and at the URI "/system".
     Name: ChRIS Orthanc
+
+    # -- Orthanc's AE title. If pfdcm.enabled=true, it is also the name of this
+    # -- Orthanc among PFDCM's PACS and in CUBE.
+    DicomAet: ORTHANC
 
     # Network Topology
     # ----------------

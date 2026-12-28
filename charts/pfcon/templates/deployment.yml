@@ -38,8 +38,8 @@ spec:
         - name: pfcon
           image: "{{ .Values.pfcon.image.repository }}:{{ .Values.pfcon.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.pfcon.image.pullPolicy }}
-          {{- /* The published image (prod.Dockerfile) has gunicorn on PATH and no /entrypoint.sh. */}}
-          command: ["gunicorn", "-b", "0.0.0.0:{{ .Values.service.port }}", "pfcon.wsgi:application"]
+          {{- /* The published image has gunicorn on PATH; pfcon 7 is served by its ASGI worker alone. */}}
+          command: ["gunicorn", "-b", "0.0.0.0:{{ .Values.service.port }}", "--worker-class", "asgi", "pfcon.asgi:application"]
           envFrom:
             - configMapRef:
                 name: {{ .Release.Name }}-pfcon

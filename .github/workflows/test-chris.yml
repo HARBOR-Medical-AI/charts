@@ -32,7 +32,9 @@ jobs:
         kind_config: ./testing/kind-with-nodeport.yml
         wait_until_ready: false
     - name: Update Helm dependencies
-      run: helm dependency update ./charts/chris
+      run: |
+        helm dependency update ./charts/orthanc
+        helm dependency update ./charts/chris
     - name: Install chris
       run: |
         if [ '${{ matrix.pfconEnabled }}' = 'pfcon-enabled' ]; then
