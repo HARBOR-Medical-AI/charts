@@ -16,7 +16,7 @@ helm repo update
 helm install --create-namespace -n chris chris fnndsc/chris
 ```
 
-The chart runs CUBE 6.12.0 with pfcon 6.0.7.
+The chart runs CUBE 6.12.0 with pfcon 7.0.0.
 
 ## Architecture
 
@@ -67,6 +67,18 @@ pfcon 6 runs each data operation of a job (the copy of its inputs, the upload of
 pfcon's ServiceAccount has a Role in that namespace to create, read and delete Jobs, list their Pods and read their logs.
 The Jobs are configured under `pfcon.jobs` (node selector, labels, image pull secrets, container user).
 With a ReadWriteOnce storebase and `cube.enablePodAffinityWorkaround=true`, set both `pfcon.nodeSelector` and `pfcon.jobs.nodeSelector` to the same node.
+
+### Upgrading from 1.2.x
+
+1.3.0 moves to pfcon 7.0.0 (the pfcon chart 4.0.0) and Orthanc 1.12.9 (the orthanc chart 4.1.0), and makes `pfdcm.enabled` with `orthanc.enabled` work as installed.
+
+- pfcon 6.0.7 wrote each job's environment to its log, a user's CUBE token among it. Logs kept from before the upgrade still hold them.
+- pfcon runs its copy, upload and delete jobs with resources of their own, and asks a whole core for each. `OP_JOB_CPU_LIMIT` (millicores) under `pfcon.pfcon.extraEnv` lowers it.
+- A `pfcon.pfcon.extraEnv.GUNICORN_CMD_ARGS` of your own should gain `--no-control-socket` and lose `--timeout`, which has another meaning with pfcon's ASGI worker.
+- PFDCM names this release's Orthanc after `orthanc.config.DicomAet`, `ORTHANC` unless set, and reaches it at the Service the orthanc chart makes. Remove `orthanc.config.dicomAet` and an `orthanc.fullnameOverride` set only to work around the old address.
+- oxidicom registers its series through the queue `pfdcm.listener.config.queueName`, `pacs` unless set. Remove an `OXIDICOM_QUEUE_NAME` from `pfdcm.listener.env`: a variable named twice is refused by Helm 4.
+- The Route of `pfdcm.route.enabled` is `<release>-chris-pfdcm`; the second one, `<release>-pfdcm`, which led nowhere, is gone.
+- CUBE's pods restart when `cube.config` changes, and PFDCM's when its PACS change. A changed value under `cube.secrets` still needs a `kubectl rollout restart`.
 
 ### Upgrading from 1.1.x
 

@@ -1,4 +1,9 @@
 {{/* Orthanc subchart */}}
+{{- /* The AE title Orthanc answers to, which is also its name among PFDCM's PACS and in CUBE. */ -}}
+{{- define "pfdcm.orthancAet" -}}
+{{- .Values.orthanc.config.DicomAet | required ".Values.orthanc.config.DicomAet is required for PFDCM" -}}
+{{- end -}}
+
 {{- define "pfdcm.localOrthanc" -}}
 {{- if (and .Values.pfdcm.enabled .Values.orthanc.enabled) -}}
 
@@ -19,16 +24,22 @@
   $aet $aet $listenerService (int $listenerPort)
 ) -}}
 {{- end -}}
-{{ .Values.orthanc.config.dicomAet }}:
+{{- $orthancAet := include "pfdcm.orthancAet" . }}
+{{ $orthancAet }}:
   info:
     aet: {{ .Values.pfdcm.aet | quote }}
     aet_listener: {{ .Values.pfdcm.aet | quote }}
-    aec: "ORTHANC"
-    serverIP: "{{ .Release.Name }}-orthanc-dicom"
+    aec: {{ $orthancAet | quote }}
+    serverIP: {{ include "orthanc.fullname" .Subcharts.orthanc | quote }}
     serverPort: "{{ .Values.orthanc.service.ports.dicom }}"
 {{- end -}}
 {{- end -}}
 
+
+{{- /* PFDCM's pacs.json: the PACS of this release beside those of the values. */ -}}
+{{- define "pfdcm.pacs" -}}
+{{- include "pfdcm.localOrthanc" . | fromYaml | dict "services" | mustMerge (deepCopy .Values.pfdcm.additionalConfig.pacs) | toPrettyJson -}}
+{{- end -}}
 
 {{- if .Values.pfdcm.enabled -}}
 apiVersion: v1
@@ -48,5 +59,5 @@ stringData:
   storage.json: |
     {{ .Values.pfdcm.additionalConfig.storage | default (dict) | toJson }}
   pacs.json: |
-    {{- include "pfdcm.localOrthanc" . | fromYaml | dict "services" | mustMerge .Values.pfdcm.additionalConfig.pacs | toPrettyJson | nindent 4 }}
+    {{- include "pfdcm.pacs" . | nindent 4 }}
 {{- end -}}

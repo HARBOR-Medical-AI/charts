@@ -5,15 +5,15 @@ templates:
 release:
   name: deptest
 tests:
-  - it: should run one container, pfcon 6.0.7, with gunicorn and no pman
+  - it: should run one container, pfcon 7.0.0, with gunicorn and no pman
     template: deployment.yml
     asserts:
       - lengthEqual: { path: spec.template.spec.containers, count: 1 }
       - equal: { path: "spec.template.spec.containers[0].name", value: pfcon }
-      - equal: { path: "spec.template.spec.containers[0].image", value: "ghcr.io/fnndsc/pfcon:6.0.7" }
+      - equal: { path: "spec.template.spec.containers[0].image", value: "ghcr.io/fnndsc/pfcon:7.0.0" }
       - equal:
           path: spec.template.spec.containers[0].command
-          value: [ gunicorn, -b, "0.0.0.0:5005", "pfcon.wsgi:application" ]
+          value: [ gunicorn, -b, "0.0.0.0:5005", --worker-class, asgi, "pfcon.asgi:application" ]
       - equal: { path: spec.template.spec.serviceAccountName, value: deptest-pfcon }
       - equal: { path: "spec.template.spec.volumes[0].persistentVolumeClaim.claimName", value: deptest-storebase }
       - equal: { path: "spec.template.spec.containers[0].volumeMounts[0].mountPath", value: /var/local/storeBase }

@@ -51,6 +51,8 @@ spec:
                   {{- end }}
                   name: {{ .Release.Name }}-rabbitmq-svcbind
                   key: uri
+            - name: OXIDICOM_QUEUE_NAME
+              value: {{ .Values.pfdcm.listener.config.queueName | required ".Values.pfdcm.listener.config.queueName is required for oxidicom" | quote }}
             - name: OXIDICOM_NATS_ADDRESS
               value: {{ include "chris.nats.address" . | quote }}
             - name: OXIDICOM_LISTENER_PORT

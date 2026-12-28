@@ -187,7 +187,7 @@ persistence:
     # -- PVC Storage Class for Orthanc SQLite index
     storageClass:
     # -- PVC Access Mode for Orthanc SQLite index
-    accessModes: [ ReadWriteOncePod ]
+    accessModes: [ ReadWriteOnce ]
     # -- PVC Storage Request for Orthanc SQLite index
     size: 1Gi
     # -- Annotations for the PVC
@@ -218,7 +218,7 @@ crunchyPgo:
     backups: {}
     instances:
       - dataVolumeClaimSpec:
-          accessModes: [ ReadWriteOncePod ]
+          accessModes: [ ReadWriteOnce ]
           resources:
             requests:
               storage: 1Gi

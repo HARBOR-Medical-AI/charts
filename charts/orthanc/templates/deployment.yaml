@@ -13,6 +13,11 @@ spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  {{- if (or .Values.persistence.index.enabled .Values.persistence.storage.enabled) }}
+  {{- /* Two Orthancs cannot share a volume: the new pod would wait forever for the old one's lock on the index. */}}
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       {{- include "orthanc.selectorLabels" . | nindent 6 }}
@@ -148,7 +153,7 @@ spec:
             - name: config
               readOnly: true
               mountPath: /etc/orthanc
-            {{- if .Values.persistence.storage.enabled }}
+            {{- if .Values.persistence.index.enabled }}
             - name: index
               mountPath: {{ .Values.config.IndexDirectory }}
             {{- end }}

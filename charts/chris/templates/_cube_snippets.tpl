@@ -52,6 +52,17 @@ yes
 {{- end -}}
 {{- end -}}
 
+{{- /*
+A checksum of what the CUBE pods read once, at their start: they restart when it changes.
+Of the secrets it covers the names only. A checksum of a value would let anyone who may
+read a pod, and not the Secret, test guesses of a password.
+*/ -}}
+{{- define "cube.configChecksum" -}}
+{{- $cache := "" -}}
+{{- if .Values.cache.enabled }}{{ $cache = include "chris.cache.url" . }}{{ end -}}
+{{- list .Values.cube.config (keys (.Values.cube.secrets | default dict) | sortAlpha) $cache (include "chris.nats.address" .) (include "chris.pfdcmInternalAddress" .) | toJson | sha256sum -}}
+{{- end -}}
+
 {{- define "cube.image" -}}
 {{ .Values.cube.image.repository }}:{{ .Values.cube.image.tag | default .Chart.AppVersion }}
 {{- end -}}

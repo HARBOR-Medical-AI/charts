@@ -1,0 +1,23 @@
+suite: the rollout of an Orthanc with volumes
+templates:
+  - deployment.yaml
+  - config.yaml
+tests:
+  - it: should end the old pod before it starts the new one when there is a volume
+    set:
+      persistence.index.enabled: true
+      persistence.storage.enabled: true
+    template: deployment.yaml
+    asserts:
+      - equal: { path: spec.strategy.type, value: Recreate }
+  - it: should mount the index volume only when there is one
+    set:
+      persistence.storage.enabled: true
+    template: deployment.yaml
+    asserts:
+      - lengthEqual: { path: spec.template.spec.volumes, count: 3 }
+      - lengthEqual: { path: "spec.template.spec.containers[0].volumeMounts", count: 3 }
+  - it: should keep the default rollout without volumes
+    template: deployment.yaml
+    asserts:
+      - notExists: { path: spec.strategy }

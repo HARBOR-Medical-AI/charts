@@ -32,6 +32,10 @@ jobs:
           helm repo add oauth2-proxy https://oauth2-proxy.github.io/manifests
           helm repo update
 
+      # chris packages the orthanc chart beside it, with that chart's own subcharts.
+      - name: Fetch the subcharts of orthanc
+        run: helm dependency update ./charts/orthanc
+
       - name: Run chart-releaser
         uses: helm/chart-releaser-action@v1.7.0
         env:
